@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.hongchu.mapper.PublisherMapper">
+
+    <!-- 动态插入（可选字段） -->
+    <insert id="add" parameterType="Publisher" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO publisher
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="pubName != null">pub_name,</if>
+            <if test="contactName != null">contact_name,</if>
+            <if test="phone != null">phone,</if>
+            <if test="address != null">address,</if>
+        </trim>
+        <trim prefix="VALUES (" suffix=")" suffixOverrides=",">
+            <if test="pubName != null">#{pubName},</if>
+            <if test="contactName != null">#{contactName},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="address != null">#{address},</if>
+        </trim>
+    </insert>
+
+    <!-- 动态字段更新（可选字段） -->
+    <update id="update" parameterType="Publisher">
+        UPDATE publisher
+        <set>
+            <if test="pubName != null">pub_name = #{pubName},</if>
+            <if test="contactName != null">contact_name = #{contactName},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="address != null">address = #{address},</if>
+            update_time = NOW() <!-- 强制更新此字段 -->
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <sql id="queryConditions">
+        <where>
+            <if test="pubName != null and pubName != ''">AND pub_name LIKE CONCAT('%', #{pubName}, '%')</if>
+            <if test="contactName != null and contactName != ''">AND contact_name LIKE CONCAT('%', #{contactName},'%')</if>
+            <if test="phone != null and phone != ''">AND phone = #{phone}</if>
+            <if test="address != null and address != ''">AND address LIKE CONCAT('%', #{address}, '%')</if>
+        </where>
+    </sql>
+    <select id="listPublishers" resultType="com.hongchu.entity.Publisher">
+        SELECT id, pub_name, contact_name,address, create_time,update_time,phone FROM publisher
+        <include refid="queryConditions"/>
+        ORDER BY create_time DESC
+    </select>
+
+</mapper>

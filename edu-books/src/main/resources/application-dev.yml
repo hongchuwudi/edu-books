@@ -1,0 +1,28 @@
+edu-books:
+  #数据库MySQL配置
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    host: localhost
+    port: 3306
+    database: edu_books
+    username: root
+    password: XXX
+  #阿里云对象存储配置
+  aliyun-oss:
+    endpoint: XXX
+    access-key-id: XXX
+    access-key-secret: XXX
+    bucket-name: XXX
+  #redis配置
+  redis:
+    host: XXX
+    port: 6378
+    password: XXX
+    database: 1
+  jwt:
+    # 设置jwt签名加密时使用的秘钥
+    admin-secret-key: XXX
+    # 设置jwt过期时间
+    admin-ttl:  72000000
+    # 设置前端传递过来的令牌名称
+    admin-token-name: token

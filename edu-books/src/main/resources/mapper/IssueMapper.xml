@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<!-- OrderMapper.xml -->
+<mapper namespace="com.hongchu.mapper.IssueMapper">
+
+    <insert id="insert">
+        INSERT INTO issue
+        (book_id, issue_quantity, issue_date, receiver_id, purpose,create_time,status)
+        values(#{bookId},#{issueQuantity},now(),#{receiverId},#{purpose},NOW(),0)
+    </insert>
+
+    <select id="selectIssueByCondition" resultType="com.hongchu.vo.IssueVO">
+        SELECT
+        i.id,
+        i.book_id as bookId,
+        b.book_name as bookName,
+        b.isbn,
+        i.issue_quantity as issueQuantity,
+        i.issue_date as issueDate,
+        i.receiver_id as receiverId,
+        u.name as receiverName,
+        u.school as receiverSchool,
+        u.role as role,
+        i.purpose,
+        i.status,
+        i.create_time as createTime
+        FROM
+        issue i
+        LEFT JOIN
+        book b ON i.book_id = b.id
+        LEFT JOIN
+        users u ON i.receiver_id = u.id
+        <where>
+            <if test="bookName != null and bookName != ''">
+                AND b.book_name LIKE CONCAT('%', #{bookName}, '%')
+            </if>
+            <if test="receiverName != null and receiverName != ''">
+                AND u.name LIKE CONCAT('%', #{receiverName}, '%')
+            </if>
+            <if test="startDate != null">
+                AND i.issue_date >= #{startDate}
+            </if>
+            <if test="endDate != null">
+                AND i.issue_date &lt;= #{endDate}
+            </if>
+            <if test="purpose != null and purpose != ''">
+                AND i.purpose LIKE CONCAT('%', #{purpose}, '%')
+            </if>
+        </where>
+        ORDER BY i.issue_date DESC, i.create_time DESC
+    </select>
+    
+    
+</mapper>

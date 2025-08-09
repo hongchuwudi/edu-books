@@ -1,0 +1,74 @@
+#Tomcat服务端
+server:
+  port: 8081
+
+#Spring项目配置
+spring:
+  profiles:
+    active: dev
+  main:
+    allow-circular-references: true
+  datasource:
+      type: com.zaxxer.hikari.HikariDataSource
+      driver-class-name: ${edu-books.datasource.driver-class-name}
+      url: jdbc:mysql://${edu-books.datasource.host}:${edu-books.datasource.port}/${edu-books.datasource.database}?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true
+      username: ${edu-books.datasource.username}
+      password: ${edu-books.datasource.password}
+      hikari:
+        minimum-idle: 5            # 最小空闲连接数
+        maximum-pool-size: 20      # 最大连接池大小
+        idle-timeout: 300000       # 连接最大空闲时间，单位毫秒
+        max-lifetime: 1800000      # 连接最大存活时间，单位毫秒
+        connection-timeout: 30000  # 连接超时时间，单位毫秒
+        pool-name: HikariPool-MyApp
+  data:
+    redis:
+      database: ${edu-books.redis.database}
+      password: ${edu-books.redis.password}
+      port: ${edu-books.redis.port}
+      host: ${edu-books.redis.host}
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+#Mybatis配置
+mybatis:
+  #mapper配置文件位置
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.hongchu.entity
+  configuration:
+    #开启驼峰命名
+    map-underscore-to-camel-case: true
+
+#分页插件配置
+pagehelper:
+  helper-dialect: mysql  # 关键配置
+  reasonable: true       # 启用合理化分页（pageNum<=0 时重置为1）
+  support-methods-arguments: true
+
+# 日志级别
+logging:
+  level:
+    com:
+      hongchu:
+        mapper: debug
+        service: debug
+        controller: debug
+        config: debug
+
+#个人关键配置
+edu-books:
+  jwt:
+    # 设置jwt签名加密时使用的秘钥
+    admin-secret-key: ${edu-books.jwt.admin-secret-key}
+    # 设置jwt过期时间
+    admin-ttl:  ${edu-books.jwt.admin-ttl}
+    # 设置前端传递过来的令牌名称
+    admin-token-name: ${edu-books.jwt.admin-token-name}
+  aliyun-oss:
+    endpoint: ${edu-books.aliyun-oss.endpoint}
+    access-key-id: ${edu-books.aliyun-oss.access-key-id}
+    access-key-secret: ${edu-books.aliyun-oss.access-key-secret}
+    bucket-name: ${edu-books.aliyun-oss.bucket-name}

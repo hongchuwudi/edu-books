@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<!-- OrderMapper.xml -->
+<mapper namespace="com.hongchu.mapper.InboundMapper">
+    <select id="selectInboundByCondition" resultType="com.hongchu.vo.InboundVO">
+        SELECT
+        i.id,
+        i.in_quantity as inQuantity,
+        i.in_date as inDate,
+        i.book_id as bookId,
+        b.book_name as bookName,
+        b.isbn,
+        i.operator_id as operatorId,
+        u.name as operatorName,
+        i.order_id as orderId,
+        i.batch_no as batchNo,
+        i.quality_check as qualityCheck,
+        CASE i.quality_check
+        WHEN 0 THEN '不合格'
+        WHEN 1 THEN '合格'
+        END as qualityCheckDesc,
+        i.create_time as createTime
+        FROM
+        inbound i
+        LEFT JOIN
+        book b ON i.book_id = b.id
+        LEFT JOIN
+        users u ON i.operator_id = u.id
+        <where>
+            <if test="bookName != null and bookName != ''">
+                AND b.book_name LIKE CONCAT('%', #{bookName}, '%')
+            </if>
+            <if test="operatorName != null and operatorName != ''">
+                AND u.name LIKE CONCAT('%', #{operatorName}, '%')
+            </if>
+            <if test="startDate != null">
+                AND i.in_date >= #{startDate}
+            </if>
+            <if test="endDate != null">
+                AND i.in_date &lt;= #{endDate}
+            </if>
+            <if test="qualityCheck != null">
+                AND i.quality_check = #{qualityCheck}
+            </if>
+            <if test="batchNo != null and batchNo != ''">
+                AND i.batch_no LIKE CONCAT('%', #{batchNo}, '%')
+            </if>
+            <if test="orderId != null">
+                AND i.order_id = #{orderId}
+            </if>
+        </where>
+        ORDER BY i.in_date DESC, i.create_time DESC
+    </select>
+
+    <select id="countInBound" resultType="com.hongchu.result.ChartResult">
+        select book_name as name,count(*) as value from edu_books.book group by book_name order by book_name;
+    </select>
+</mapper>

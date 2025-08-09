@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<!-- OrderMapper.xml -->
+<mapper namespace="com.hongchu.mapper.OrderMapper">
+
+    <!-- 新增订单 -->
+    <insert id="add" parameterType="Order" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO orders
+        (order_quantity, order_date, book_id, order_user_id, order_type, status)
+        VALUES (#{orderQuantity}, #{orderDate}, #{bookId}, #{orderUserId}, #{orderType}, #{status})
+    </insert>
+
+    <!-- 根据ID获取订单 -->
+    <select id="getById" parameterType="Long" resultType="Order">
+        SELECT *
+        FROM orders
+        WHERE id = #{id}
+    </select>
+
+    <!-- 基本结果映射 -->
+    <resultMap id="BaseResultMap" type="com.hongchu.entity.Order">
+        <id column="id" property="id"/>
+        <result column="order_quantity" property="orderQuantity"/>
+        <result column="order_date" property="orderDate"/>
+        <result column="book_id" property="bookId"/>
+        <result column="order_user_id" property="orderUserId"/>
+        <result column="order_type" property="orderType"/>
+        <result column="status" property="status"/>
+    </resultMap>
+
+    <!-- 动态查询条件 -->
+    <sql id="queryConditions">
+        <where>
+            <if test="bookId != null">AND o.book_id = #{bookId}</if>
+            <if test="bookName != null and bookName != ''">AND b.book_name = #{bookName}</if>
+            <if test="userName != null and userName != ''">AND u.Name = #{userName}</if>
+            <if test="orderUserId != null">AND o.order_user_id = #{orderUserId}</if>
+            <if test="orderType != null">AND o.order_type = #{orderType}</if>
+            <if test="status != null">AND o.status = #{status}</if>
+            <if test="beginDate != null">AND o.order_date >= #{beginDate}</if>
+            <if test="endDate != null">AND o.order_date <![CDATA[<=]]> #{endDate}</if>
+        </where>
+    </sql>
+
+    <!-- 分页查询订单 -->
+    <select id="listOrders" resultMap="BaseResultMap">
+        SELECT o.*,b.book_name bookName,u.name orderPersonName FROM orders o
+            join edu_books.book b on b.id = o.book_id
+            join edu_books.users u on u.id = o.order_user_id
+        <include refid="queryConditions"/>
+        <if test="orderBy != null and orderBy != ''">
+            ORDER BY ${orderBy}
+        </if>
+    </select>
+
+    <!-- 动态更新订单 -->
+    <update id="update" parameterType="com.hongchu.entity.Order">
+        UPDATE orders
+        <set>
+            <if test="orderQuantity != null">order_quantity = #{orderQuantity},</if>
+            <if test="orderDate != null">order_date = #{orderDate},</if>
+            <if test="bookId != null">book_id = #{bookId},</if>
+            <if test="orderType != null">order_type = #{orderType},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        update orders set status = #{status} where id = #{id}
+    </update>
+
+</mapper>

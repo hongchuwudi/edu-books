@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.hongchu.mapper.BookMapper">
+
+<!--    增强版本（动态插入 + 默认值）-->
+    <insert id="insertBookSelective" parameterType="com.hongchu.dto.BookDTO" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO book
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            isbn,
+            book_name,
+            pub_id,
+            type_id,
+            price,
+            <if test="stock != null">stock,</if>
+            <if test="picture != null and picture != ''">picture,</if>
+            <if test="littleComment != null and littleComment != ''">little_comment,</if>
+            create_time,
+            update_time
+        </trim>
+        <trim prefix="VALUES (" suffix=")" suffixOverrides=",">
+            #{isbn},
+            #{bookName},
+            #{pubId},
+            #{typeId},
+            #{price},
+            <if test="stock != null">#{stock},</if>
+            <if test="picture != null and picture != ''">#{picture},</if>
+            <if test="littleComment != null and littleComment != ''">#{littleComment},</if>
+            NOW(),
+            NOW()
+        </trim>
+    </insert>
+
+    <!-- 根据ID动态更新非空字段 -->
+    <update id="updateBookSelective" parameterType="com.hongchu.dto.BookDTO">
+        UPDATE book
+        <set>
+            <if test="isbn != null and isbn != ''">isbn = #{isbn},</if>
+            <if test="bookName != null and bookName != ''">book_name = #{bookName},</if>
+            <if test="pubId != null">pub_id = #{pubId},</if>
+            <if test="typeId != null">type_id = #{typeId},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="stock != null">stock = #{stock},</if>
+            <if test="picture != null">picture = #{picture},</if>
+            <if test="littleComment != null">little_comment = #{littleComment},</if>
+            update_time = NOW()
+        </set>
+        WHERE
+        id = #{id}
+    </update>
+
+    <!-- 条件分页查询结果 -->
+    <resultMap id="BookVOResultMap" type="com.hongchu.vo.BookVO">
+        <id property="id" column="id"/>
+        <result property="isbn" column="isbn"/>
+        <result property="bookName" column="book_name"/>
+        <result property="price" column="price"/>
+        <result property="stock" column="stock"/>
+        <result property="picture" column="picture"/>
+        <result property="littleComment" column="little_comment"/>
+        <result property="publisherName" column="publisher_name"/>
+        <!--分类相关-->
+        <result property="subjectName" column="subject_name"/>
+        <result property="gradeName" column="grade_name"/>
+        <result property="subject" column="subject"/>
+        <result property="grade" column="grade"/>
+        <!--基础字段-->
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <!-- 条件分页查询SQL -->
+    <select id="selectByCondition" resultMap="BookVOResultMap">
+        SELECT
+        b.id,
+        b.isbn,
+        b.book_name,
+        b.price,
+        b.stock,
+        b.picture,
+        b.little_comment,
+        bt.gra_id grade,
+        bt.sub_id subject,
+        p.pub_name            AS publisher_name,
+        s.name                AS subject_name,
+        g.name                AS grade_name,
+        b.create_time,
+        b.update_time
+        FROM
+        book b
+        INNER JOIN
+        publisher p ON b.pub_id = p.id
+        INNER JOIN
+        book_type bt ON b.type_id = bt.id
+        INNER JOIN
+        grade g ON bt.gra_id = g.id
+        INNER JOIN
+        subject s ON bt.sub_id = s.id
+        <where>
+            <if test="isbn != null and isbn != ''">
+                AND b.isbn LIKE CONCAT('%', #{isbn}, '%')
+            </if>
+            <if test="bookName != null and bookName != ''">
+                AND b.book_name LIKE CONCAT('%', #{bookName}, '%')
+            </if>
+            <if test="minPrice != null">
+                AND b.price &gt; #{minPrice}
+            </if>
+            <if test="maxPrice != null">
+                AND b.price &lt; #{maxPrice}
+            </if>
+            <if test="subject != null">
+                AND bt.sub_id = #{subject}
+            </if>
+            <if test="grade != null">
+                AND bt.gra_id = #{grade}
+            </if>
+            <if test="publisherName != null and publisherName != ''">
+                AND p.pub_name LIKE CONCAT('%', #{publisherName}, '%')
+            </if>
+            <if test="pubId != null">
+                AND p.id = #{pubId}
+            </if>
+            <if test="minStock != null">
+                AND b.stock >= #{minStock}
+            </if>
+            <if test="maxStock != null">
+                AND b.stock &lt; #{maxStock}
+            </if>
+        </where>
+        <choose>
+            <when test="sortField != null and sortField != ''">
+                ORDER BY ${sortField} ${sortOrder}
+            </when>
+            <otherwise>
+                ORDER BY b.create_time DESC
+            </otherwise>
+        </choose>
+
+    </select>
+
+    <!--order inbound issue 三表数据统计的存储过程调用-->
+    <select id="oIIStatistics" resultType="com.hongchu.vo.BookStatisticsVO" statementType="CALLABLE">
+        {call get_textbook_statistics(
+                #{startDateTime, mode=IN, jdbcType=TIMESTAMP},
+                #{endDateTime, mode=IN, jdbcType=TIMESTAMP},
+                #{bookId, mode=IN, jdbcType=BIGINT}
+              )}
+    </select>
+
+</mapper>
