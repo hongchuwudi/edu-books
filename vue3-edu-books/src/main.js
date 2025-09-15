@@ -11,7 +11,7 @@ const app = createApp(App)
 app.use(pinia)
 app.use(router)
 app.use(BaiduMap, {
-  ak: '0NXKJBQetvJWGeXBtX3aR3QWmf3ef5Nd'  // 必须替换成实际AK
+  ak: 'xxxx'  // 必须替换成实际AK
 })
 
 // 现在可以安全使用 store
